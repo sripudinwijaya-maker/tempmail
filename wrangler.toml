@@ -1,0 +1,24 @@
+# TempMail — Cloudflare Worker + Static Assets
+# Deploy: npx wrangler deploy
+# Isi dulu KV id di bawah (lihat README langkah 2)
+
+name = "tempmail-createmu"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Frontend di folder public/ ikut ke-deploy di domain Worker yang sama
+# Jadi di index.html API_BASE boleh dikosongin.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[kv_namespaces]]
+binding = "TEMPMAIL_KV"
+id = "88be18373ad94c88930b54d084f1324b"
+# Sudah live di Cloudflare 2026-12-01: Worker tempmail-createmu, KV TEMPMAIL_KV di atas,
+# URL https://tempmail-createmu.fteapan.workers.dev
+# Catatan: deploy live ini pakai worker-combined.js (frontend HTML di-embed di Worker),
+# bukan [assets] di atas.
+
+[vars]
+DOMAIN = "createmu.us.ci"

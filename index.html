@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temp Mail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f9;--card:#ffffff;--line:#e5e7f0;--txt:#111827;--mut:#6b7280;--acc:#6c5ce7;--acc2:#a29bfe;--dark:#111827}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+.tabs{display:flex;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;box-shadow:0 1px 3px rgba(17,24,39,.06)}
+.tab{flex:1;border:0;background:transparent;color:var(--mut);padding:13px 15px;border-radius:10px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
+.tab.active{background:var(--acc);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:14px;box-shadow:0 1px 3px rgba(17,24,39,.06)}
+.addr{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(18px,4vw,24px);word-break:break-all;text-align:center;padding:6px 0 14px}
+.addr span{color:var(--acc)}
+.btnrow{display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:12px;padding:13px 15px;font-weight:800;cursor:pointer;font-size:15px;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn-dark{background:var(--dark);color:#fff}
+.btn-acc{background:var(--acc);color:#fff}
+.btn-ghost{background:#eef0f7;color:var(--txt);flex:0 0 auto}
+select{background:#f4f5f9;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 8px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row input[type=text]{flex:1;min-width:170px;background:#f4f5f9;border:1px solid var(--line);border-radius:11px;color:var(--txt);padding:12px 14px;font-size:14px;font-family:inherit;outline:0}
+.row input[type=text]:focus{border-color:var(--acc)}
+.lbl{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#f4f5f9;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.chip.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.inbox-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.inbox-head h2{font-family:"Space Grotesk",sans-serif;font-size:18px}
+.count{background:var(--acc);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin-left:6px}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer}
+.msg{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;cursor:pointer;background:#fff;display:flex;gap:12px}
+.msg:hover{border-color:var(--acc2)}
+.msg.unread{border-left:4px solid var(--acc)}
+.avatar{width:40px;height:40px;min-width:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;background:var(--acc)}
+.msg:nth-child(3n) .avatar{background:#00b894}
+.msg-body{flex:1;min-width:0}
+.msg .from{font-weight:800;font-size:14px}
+.msg .subj{font-size:14px;margin-top:3px;font-weight:600}
+.msg .prev{color:var(--mut);font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code{font-family:"Space Grotesk",sans-serif;font-size:22px;font-weight:700;letter-spacing:4px;color:var(--acc);background:#f3f0ff;border:1px dashed #c4b5fd;border-radius:10px;padding:8px 12px;margin-top:8px;display:inline-block;cursor:pointer}
+.msg .time{color:#9ca3af;font-size:12px;margin-top:6px}
+.del{border:0;background:transparent;font-size:16px;cursor:pointer;color:#9ca3af}
+.empty{text-align:center;color:var(--mut);padding:30px 10px;font-size:14px;line-height:1.7}
+#detail{white-space:pre-wrap;word-break:break-word;background:#f4f5f9;border:1px solid var(--line);border-radius:12px;padding:16px;font-size:14px;line-height:1.7;margin-top:12px}
+#detail h3{font-family:"Space Grotesk",sans-serif;margin-bottom:6px;font-size:16px}
+#detail .meta{color:var(--mut);font-size:13px;margin-bottom:12px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:#111827;color:#fff;font-weight:800;font-size:14px;padding:12px 18px;border-radius:999px;opacity:0;transition:.3s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" id="tab-random" onclick="setMode('random')">Random</button>
+    <button class="tab" id="tab-custom" onclick="setMode('custom')">Custom</button>
+  </div>
+
+  <div class="card">
+    <div class="addr" id="addrText"></div>
+    <div class="btnrow">
+      <button class="btn btn-dark" id="copyBtn" onclick="copyEmail()">Copy</button>
+      <button class="btn btn-acc" onclick="newRandom()">+ New</button>
+    </div>
+    <div class="row" id="customRow" style="display:none">
+      <input type="text" id="customInput" placeholder="Username, contoh: belanja123" spellcheck="false">
+      <button class="btn btn-acc" style="flex:0 0 auto" onclick="randomizeCustom()">🎲</button>
+      <button class="btn btn-dark" style="flex:0 0 auto" onclick="applyCustom()">Create</button>
+    </div>
+    <div class="lbl">Domain</div>
+    <select id="domainSelect" onchange="changeDomain(this.value)">
+      <option value="createmu.us.ci">createmu.us.ci</option>
+      <option value="createmus.us.ci">createmus.us.ci</option>
+    </select>
+    <div class="lbl">Alamat saya</div>
+    <div class="chips" id="history"></div>
+    <div class="row">
+      <input type="text" id="oldInput" placeholder="Buka alamat lama: 7sni6i8afh@createmu.us.ci" spellcheck="false">
+      <button class="btn btn-ghost" onclick="openOld()">Buka</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="inbox-head">
+      <h2>Inbox <span class="count" id="count">0</span></h2>
+      <button class="iconbtn" onclick="loadInbox(true)" title="Refresh inbox">↻</button>
+    </div>
+    <div id="inbox"><div class="empty">Checking...</div></div>
+    <div id="detailWrap" style="display:none">
+      <div id="detail"></div>
+      <div class="row">
+        <button class="btn btn-ghost" onclick="closeDetail()">Tutup</button>
+        <button class="btn btn-ghost" onclick="deleteCurrent()">Hapus email ini</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = "https://tempmail-createmu.fteapan.workers.dev";
+let DOMAIN = localStorage.getItem("tempmail_domain") || "createmu.us.ci";
+const CHARS = "abcdefghijklmnopqrstuvwxyz0123456789";
+let currentEmail = localStorage.getItem("tempmail_email") || "";
+let history = JSON.parse(localStorage.getItem("tempmail_history") || "[]");
+let messages = [];
+let seenIds = new Set();
+let openId = null;
+
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2000); }
+function randomName(len=10){ let s=""; for(let i=0;i<len;i++) s+=CHARS[Math.floor(Math.random()*CHARS.length)]; return s; }
+function saveHistory(){
+  history = [currentEmail, ...history.filter(x=>x!==currentEmail)].slice(0,5);
+  localStorage.setItem("tempmail_history", JSON.stringify(history));
+  renderHistory();
+}
+function renderHistory(){
+  const box=document.getElementById("history");
+  box.innerHTML = history.length ? history.map(h=>`<span class="chip ${h===currentEmail?'active':''}" onclick="openAddress('${h}')">${h}</span>`).join("") : '<span style="color:var(--mut);font-size:13px">Belum ada alamat lain.</span>';
+}
+function openAddress(email){
+  const p=email.split("@"); if(p.length!==2) return;
+  DOMAIN=p[1]; const sel=document.getElementById("domainSelect");
+  if(![...sel.options].some(o=>o.value===DOMAIN)){ const o=document.createElement("option"); o.value=DOMAIN; o.textContent=DOMAIN; sel.appendChild(o); }
+  sel.value=DOMAIN; setEmail(p[0]);
+}
+function setEmail(local){
+  local=(local||"").toLowerCase().trim() || randomName();
+  currentEmail=local+"@"+DOMAIN;
+  const parts=currentEmail.split("@");
+  document.getElementById("addrText").innerHTML = parts[0] + "<span>@"+parts[1]+"</span>";
+  localStorage.setItem("tempmail_email",currentEmail);
+  localStorage.setItem("tempmail_domain",DOMAIN);
+  messages=[]; seenIds=new Set(); openId=null; closeDetail(); renderInbox(); saveHistory(); loadInbox(false);
+}
+function changeDomain(dom){ DOMAIN=dom; document.getElementById("domainSelect").value=dom; setEmail(document.getElementById("addrText").textContent.split("@")[0]||randomName()); }
+function setMode(m){
+  document.getElementById("tab-random").classList.toggle("active",m==="random");
+  document.getElementById("tab-custom").classList.toggle("active",m==="custom");
+  document.getElementById("customRow").style.display=m==="custom"?"flex":"none";
+  if(m==="random") newRandom(); else { document.getElementById("customInput").value=randomName(10); document.getElementById("customInput").focus(); }
+}
+function newRandom(){ setEmail(randomName(10)); }
+function randomizeCustom(){ document.getElementById("customInput").value=randomName(10); }
+function applyCustom(){
+  const v=document.getElementById("customInput").value.trim().toLowerCase();
+  if(!/^[a-z0-9][a-z0-9._-]{1,30}$/.test(v)){ toast("Nama tidak valid"); return; }
+  setEmail(v);
+}
+async function copyEmail(){
+  try{ await navigator.clipboard.writeText(currentEmail); }catch(e){}
+  const b=document.getElementById("copyBtn"); b.textContent="✓ Disalin!"; setTimeout(()=>b.textContent="Copy",1800);
+  toast("Disalin: "+currentEmail);
+}
+function openOld(){
+  const v=document.getElementById("oldInput").value.trim().toLowerCase();
+  const m=v.match(/^([a-z0-9][a-z0-9._-]{1,30})@([a-z0-9.-]+\.[a-z]{2,})$/);
+  if(!m){ toast("Tulis alamat lengkap, contoh: 7sni6i8afh@createmu.us.ci"); return; }
+  openAddress(v); toast("Dibuka: "+currentEmail);
+}
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function cleanText(s){ const t=String(s||"").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">"); return t.replace(/\s+/g," ").trim(); }
+function findCode(m){ if(m.code) return m.code; const hay=((m.subject||"")+" "+cleanText(m.text||"")+" "+cleanText(m.preview||"")).slice(0,4000); const pats=[/kode[^0-9]{0,30}?(\d{4,8})/i,/code[^0-9]{0,30}?(\d{4,8})/i,/\b(\d{6})\b/,/\b(\d{4,8})\b/]; for(const p of pats){ const x=hay.match(p); if(x) return x[1]; } return null; }
+function fmtTime(t){ try{ return new Date(t).toLocaleString("id-ID"); }catch(e){ return t||""; } }
+async function loadInbox(manual){
+  if(!currentEmail) return;
+  try{
+    const res=await fetch(API_BASE + "/api/inbox?to="+encodeURIComponent(currentEmail));
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data=await res.json(); const before=messages.length;
+    messages=data.messages||[]; renderInbox();
+    if(messages.length>before && before!==0) toast("📬 "+(messages.length-before)+" email baru masuk!");
+  }catch(e){ if(manual) toast("Gagal refresh, coba lagi"); }
+}
+function renderInbox(){
+  const box=document.getElementById("inbox");
+  document.getElementById("count").textContent=messages.length;
+  if(!messages.length){ box.innerHTML='<div class="empty">Inbox masih kosong.<br>Menunggu email masuk...</div>'; return; }
+  box.innerHTML=messages.map((m,i)=>{
+    const unread=!seenIds.has(m.id);
+    const letter=(m.from||"?").replace(/[^a-zA-Z0-9]/g,"").charAt(0).toUpperCase()||"?";
+    const code=findCode(m);
+    const prev=cleanText(m.preview||m.text||"").slice(0,120);
+    return `<div class="msg ${unread?'unread':''}" onclick="openMsg(${i})"><div class="avatar">${letter}</div><div class="msg-body"><div class="from">${esc(m.from||"")}</div><div class="subj">${esc(m.subject||"(tanpa subjek)")}</div>${code?`<div class="code" onclick="event.stopPropagation();navigator.clipboard.writeText('${code}');toast('Kode disalin: ${code}')">🔑 ${code}</div>`:""}<div class="prev">${esc(prev)}</div><div class="time">${fmtTime(m.date)}</div></div><button class="del" onclick="event.stopPropagation();deleteMsg('${m.id}')">✕</button></div>`;
+  }).join("");
+}
+async function deleteMsg(id){
+  try{ await fetch(API_BASE + "/api/message?id="+encodeURIComponent(id)+"&to="+encodeURIComponent(currentEmail), {method:"DELETE"}); }catch(e){}
+  messages=messages.filter(m=>m.id!==id); renderInbox(); if(openId===id) closeDetail();
+}
+function deleteCurrent(){ if(openId) deleteMsg(openId); }
+function openMsg(i){
+  const m=messages[i]; if(!m) return;
+  openId=m.id; seenIds.add(m.id); renderInbox();
+  document.getElementById("detailWrap").style.display="block";
+  const code=findCode(m); const clean=cleanText(m.text||m.html||"");
+  document.getElementById("detail").innerHTML="<h3>"+esc(m.subject||"(tanpa subjek)")+"</h3><div class='meta'>Dari: "+esc(m.from||"")+"<br>Ke: "+esc(m.to||currentEmail)+"<br>"+fmtTime(m.date)+"</div>"+(code?`<div class="code" onclick="navigator.clipboard.writeText('${code}');toast('Kode disalin: ${code}')">🔑 ${code}</div><br><br>`:"")+"<div>"+esc(clean)+"</div>";
+  document.getElementById("detailWrap").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function closeDetail(){ openId=null; document.getElementById("detailWrap").style.display="none"; }
+
+document.getElementById("domainSelect").value=DOMAIN;
+renderHistory();
+if(currentEmail){
+  const p=currentEmail.split("@");
+  if(p[1] && p[1]!==DOMAIN){ DOMAIN=p[1]; const sel=document.getElementById("domainSelect"); if(![...sel.options].some(o=>o.value===DOMAIN)){ const o=document.createElement("option"); o.value=DOMAIN; o.textContent=DOMAIN; sel.appendChild(o);} sel.value=DOMAIN; }
+  const parts=currentEmail.split("@");
+  document.getElementById("addrText").innerHTML = parts[0] + "<span>@"+parts[1]+"</span>";
+  saveHistory(); loadInbox(false);
+} else newRandom();
+setInterval(()=>loadInbox(false),5000);
+</script>
+</body>
+</html>
