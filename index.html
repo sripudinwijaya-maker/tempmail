@@ -79,12 +79,6 @@ select{background:#f4f5f9;color:var(--txt);border:1px solid var(--line);border-r
       <option value="createmu.us.ci">createmu.us.ci</option>
       <option value="createmus.us.ci">createmus.us.ci</option>
     </select>
-    <div class="lbl">Alamat saya</div>
-    <div class="chips" id="history"></div>
-    <div class="row">
-      <input type="text" id="oldInput" placeholder="Buka alamat lama: 7sni6i8afh@createmu.us.ci" spellcheck="false">
-      <button class="btn btn-ghost" onclick="openOld()">Buka</button>
-    </div>
   </div>
 
   <div class="card">
@@ -110,28 +104,12 @@ const API_BASE = "https://tempmail-createmu.fteapan.workers.dev";
 let DOMAIN = localStorage.getItem("tempmail_domain") || "createmu.us.ci";
 const CHARS = "abcdefghijklmnopqrstuvwxyz0123456789";
 let currentEmail = localStorage.getItem("tempmail_email") || "";
-let history = JSON.parse(localStorage.getItem("tempmail_history") || "[]");
 let messages = [];
 let seenIds = new Set();
 let openId = null;
 
 function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2000); }
 function randomName(len=10){ let s=""; for(let i=0;i<len;i++) s+=CHARS[Math.floor(Math.random()*CHARS.length)]; return s; }
-function saveHistory(){
-  history = [currentEmail, ...history.filter(x=>x!==currentEmail)].slice(0,5);
-  localStorage.setItem("tempmail_history", JSON.stringify(history));
-  renderHistory();
-}
-function renderHistory(){
-  const box=document.getElementById("history");
-  box.innerHTML = history.length ? history.map(h=>`<span class="chip ${h===currentEmail?'active':''}" onclick="openAddress('${h}')">${h}</span>`).join("") : '<span style="color:var(--mut);font-size:13px">Belum ada alamat lain.</span>';
-}
-function openAddress(email){
-  const p=email.split("@"); if(p.length!==2) return;
-  DOMAIN=p[1]; const sel=document.getElementById("domainSelect");
-  if(![...sel.options].some(o=>o.value===DOMAIN)){ const o=document.createElement("option"); o.value=DOMAIN; o.textContent=DOMAIN; sel.appendChild(o); }
-  sel.value=DOMAIN; setEmail(p[0]);
-}
 function setEmail(local){
   local=(local||"").toLowerCase().trim() || randomName();
   currentEmail=local+"@"+DOMAIN;
@@ -139,7 +117,7 @@ function setEmail(local){
   document.getElementById("addrText").innerHTML = parts[0] + "<span>@"+parts[1]+"</span>";
   localStorage.setItem("tempmail_email",currentEmail);
   localStorage.setItem("tempmail_domain",DOMAIN);
-  messages=[]; seenIds=new Set(); openId=null; closeDetail(); renderInbox(); saveHistory(); loadInbox(false);
+  messages=[]; seenIds=new Set(); openId=null; closeDetail(); renderInbox(); loadInbox(false);
 }
 function changeDomain(dom){ DOMAIN=dom; document.getElementById("domainSelect").value=dom; setEmail(document.getElementById("addrText").textContent.split("@")[0]||randomName()); }
 function setMode(m){
@@ -159,12 +137,6 @@ async function copyEmail(){
   try{ await navigator.clipboard.writeText(currentEmail); }catch(e){}
   const b=document.getElementById("copyBtn"); b.textContent="✓ Disalin!"; setTimeout(()=>b.textContent="Copy",1800);
   toast("Disalin: "+currentEmail);
-}
-function openOld(){
-  const v=document.getElementById("oldInput").value.trim().toLowerCase();
-  const m=v.match(/^([a-z0-9][a-z0-9._-]{1,30})@([a-z0-9.-]+\.[a-z]{2,})$/);
-  if(!m){ toast("Tulis alamat lengkap, contoh: 7sni6i8afh@createmu.us.ci"); return; }
-  openAddress(v); toast("Dibuka: "+currentEmail);
 }
 function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function cleanText(s){ const t=String(s||"").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">"); return t.replace(/\s+/g," ").trim(); }
@@ -211,13 +183,12 @@ function openMsg(i){
 function closeDetail(){ openId=null; document.getElementById("detailWrap").style.display="none"; }
 
 document.getElementById("domainSelect").value=DOMAIN;
-renderHistory();
 if(currentEmail){
   const p=currentEmail.split("@");
   if(p[1] && p[1]!==DOMAIN){ DOMAIN=p[1]; const sel=document.getElementById("domainSelect"); if(![...sel.options].some(o=>o.value===DOMAIN)){ const o=document.createElement("option"); o.value=DOMAIN; o.textContent=DOMAIN; sel.appendChild(o);} sel.value=DOMAIN; }
   const parts=currentEmail.split("@");
   document.getElementById("addrText").innerHTML = parts[0] + "<span>@"+parts[1]+"</span>";
-  saveHistory(); loadInbox(false);
+  loadInbox(false);
 } else newRandom();
 setInterval(()=>loadInbox(false),5000);
 </script>
