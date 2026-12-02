@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Temp Mail</title>
+<title>TEMPORARY — Temp Mail</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -12,6 +12,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
 .wrap{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+.brand{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:30px;letter-spacing:8px;text-align:center;padding:10px 0 16px}
+.brand span{color:var(--acc)}
 .tabs{display:flex;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;box-shadow:0 1px 3px rgba(17,24,39,.06)}
 .tab{flex:1;border:0;background:transparent;color:var(--mut);padding:13px 15px;border-radius:10px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
 .tab.active{background:var(--acc);color:#fff}
@@ -58,6 +60,7 @@ select{background:#f4f5f9;color:var(--txt);border:1px solid var(--line);border-r
 </head>
 <body>
 <div class="wrap">
+  <div class="brand">TEMP<span>ORARY</span></div>
   <div class="tabs">
     <button class="tab active" id="tab-random" onclick="setMode('random')">Random</button>
     <button class="tab" id="tab-custom" onclick="setMode('custom')">Custom</button>
@@ -78,6 +81,8 @@ select{background:#f4f5f9;color:var(--txt);border:1px solid var(--line);border-r
     <select id="domainSelect" onchange="changeDomain(this.value)">
       <option value="createmu.us.ci">createmu.us.ci</option>
       <option value="createmus.us.ci">createmus.us.ci</option>
+      <option value="gacor.ccwu.cc">gacor.ccwu.cc</option>
+      <option value="cungcat.us.ci">cungcat.us.ci</option>
     </select>
   </div>
 

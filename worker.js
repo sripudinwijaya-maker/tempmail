@@ -26,7 +26,7 @@ function corsHeaders() {
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json", ...corsHeaders() },
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store, no-cache, must-revalidate", ...corsHeaders() },
   });
 }
 function normalizeEmail(v) {
@@ -190,8 +190,12 @@ export default {
       return json({ ok: true });
     }
 
-    // Selain /api/*, layani file static kalau deploy pakai [assets]
-    // Kalau deploy Worker saja (tanpa assets), balikin info
+    // Sajikan frontend (INDEX_HTML didefinisikan di worker-combined.js)
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      return new Response(INDEX_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store, no-cache, must-revalidate", ...corsHeaders() } });
+    }
+
+    // Selain /api/* dan /, balikin info
     return json({
       ok: true,
       service: "tempmail-worker",
