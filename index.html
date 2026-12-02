@@ -92,6 +92,7 @@ select{background:#f4f5f9;color:var(--txt);border:1px solid var(--line);border-r
       <h2>Inbox <span class="count" id="count">0</span></h2>
       <button class="iconbtn" onclick="loadInbox(true)" title="Refresh inbox">↻</button>
     </div>
+    <div id="lastChecked" style="font-size:12px;color:var(--mut);margin-top:6px">Belum dicek.</div>
     <div id="inbox"><div class="empty">Checking...</div></div>
     <div id="detailWrap" style="display:none">
       <div id="detail"></div>
@@ -145,7 +146,7 @@ function setMode(m){
   document.getElementById("tab-random").classList.toggle("active",m==="random");
   document.getElementById("tab-custom").classList.toggle("active",m==="custom");
   document.getElementById("customRow").style.display=m==="custom"?"flex":"none";
-  if(m==="random") newRandom(); else { document.getElementById("customInput").value=randomName(10); document.getElementById("customInput").focus(); }
+  if(m==="random"){ if(!currentEmail) newRandom(); } else { document.getElementById("customInput").value=randomName(10); document.getElementById("customInput").focus(); }
 }
 function newRandom(){ setEmail(randomName(10)); }
 function randomizeCustom(){ document.getElementById("customInput").value=randomName(10); }
@@ -172,11 +173,14 @@ function fmtTime(t){ try{ return new Date(t).toLocaleString("id-ID"); }catch(e){
 async function loadInbox(manual){
   if(!currentEmail) return;
   try{
-    const res=await fetch(API_BASE + "/api/inbox?to="+encodeURIComponent(currentEmail));
+    const res=await fetch(API_BASE + "/api/inbox?to="+encodeURIComponent(currentEmail)+"&_t="+Date.now(), {cache:"no-store"});
     if(!res.ok) throw new Error("HTTP "+res.status);
     const data=await res.json(); const before=messages.length;
     messages=data.messages||[]; renderInbox();
-    if(messages.length>before && before!==0) toast("📬 "+(messages.length-before)+" email baru masuk!");
+    const now=new Date().toLocaleTimeString("id-ID");
+    document.getElementById("lastChecked").textContent="Terakhir dicek: "+now+" \u2014 "+messages.length+" email";
+    if(messages.length>before) toast("📬 "+(messages.length-before)+" email baru masuk!");
+    else if(manual) toast(messages.length? "Belum ada email baru \u2014 dicek "+now : "Inbox masih kosong \u2014 dicek "+now);
   }catch(e){ if(manual) toast("Gagal refresh, coba lagi"); }
 }
 function renderInbox(){
