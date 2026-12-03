@@ -41,27 +41,46 @@ function stripHtml(s) {
     const l = String(label || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
     return l ? `${l} (${url})` : url;
   });
-  t = t.replace(/<(br|p|div|tr|li|h[1-6])[^>]*>/gi, "\n");
-  t = t.replace(/<[^>]+>/g, " ");
+  t = t.replace(/<(br|p|div|tr|li|h[1-6]|table|ul|ol|section|article|header|footer|td|th)[^>]*>/gi, "\n");
+  t = t.replace(/<\/(p|div|tr|li|h[1-6]|table|ul|ol|section|article|header|footer|td|th)>/gi, "\n");
+  // Tag inline (span, b, i, ...) dihapus TANPA spasi — banyak email kode verifikasi
+  // menampilkan kode per-huruf dalam <span> terpisah ("L D 3 A G 9 0 A"); kalau
+  // tiap tag diganti spasi, kodenya pecah dan tidak ketangkep. Tag blok di atas
+  // sudah dipisah baris baru, jadi kata tidak nempel sembarangan.
+  t = t.replace(/<[^>]+>/g, "");
   t = t.replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#0?39;/g, "'").replace(/&#(\d+);/g, (_, n) => { try { return String.fromCharCode(+n); } catch { return ""; } });
   return t.replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
 }
 // Cari kode OTP / verifikasi: angka 4-8 digit ATAU kode huruf+angka (mis. AB12CD, X7K9Q2, AB12-CD34, XKQZMP)
 function extractCode(text, subject) {
   const hay = ((subject || "") + "\n" + (text || "")).slice(0, 4000);
-  // 1) Angka dulu — paling umum, paling kecil kemungkinan salah tangkap
+  // 1) Angka setelah kata kunci — paling umum, paling bisa dipercaya
   const numPats = [
     /kode[^0-9]{0,30}?(\d{4,8})/i,
     /code[^0-9]{0,30}?(\d{4,8})/i,
     /OTP[^0-9]{0,30}?(\d{4,8})/i,
     /verifikasi[^0-9]{0,30}?(\d{4,8})/i,
     /verification[^0-9]{0,30}?(\d{4,8})/i,
-    /\b(\d{6})\b/,
-    /\b(\d{4,8})\b/,
   ];
   for (const p of numPats) {
     const m = hay.match(p);
     if (m) return m[1];
+  }
+  // 2) Kode yang hurufnya dipisah spasi — banyak email menampilkan kode per-huruf
+  // dalam kotak terpisah ("L D 3 A G 9 0 A", Browsa). Gabungkan lagi.
+  const spaced = hay.match(/\b(?:[A-Za-z0-9]\s){3,9}[A-Za-z0-9]\b/g) || [];
+  for (const s of spaced) {
+    const c = s.replace(/\s/g, "");
+    if (/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{4,10}$/.test(c)) return c.toUpperCase();
+  }
+  // 3) Angka berdiri sendiri — 6 digit dulu, lalu 4-8 digit (tahun 1900-2099 dilewati,
+  // itu biasanya tahun copyright, bukan kode)
+  const m6 = hay.match(/\b(\d{6})\b/);
+  if (m6) return m6[1];
+  const nums = hay.match(/\b\d{4,8}\b/g) || [];
+  for (const n of nums) {
+    if (/^\d{4}$/.test(n) && +n >= 1900 && +n <= 2099) continue;
+    return n;
   }
   const stop = new Set(["ANDA", "YOUR", "CODE", "KODE", "DENGAN", "UNTUK", "PLEASE", "ENTER", "VERIFY", "LOGIN", "AKUN", "EMAIL", "ADALAH", "YANG", "DAN", "THE", "THIS", "THAT", "WITH", "FROM", "CLICK", "HERE", "SIGN", "HELLO", "TERIMA", "KASIH", "SELAMAT", "BERIKUT", "BERLAKU", "MENIT", "JANGAN", "BAGIKAN", "VERIFIKASI", "VERIFICATION"]);
   const mixed = (c) => /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{4,10}$/.test(c); // campur huruf+angka
@@ -189,7 +208,9 @@ export default {
         const m = JSON.parse(raw);
         // Bersihin email lama yang kesimpen masih HTML
         if (m.text && /<(html|body|div|table|span)[\s>]/.test(m.text)) m.text = stripHtml(m.text);
-        if (!m.code) m.code = extractCode(m.text || "", m.subject || "");
+        // Hitung ulang kode kalau belum ada ATAU kode lama cuma tahun (mis. "2026" dari
+        // footer copyright — dulu ketangkep sebagai kode). Email lama ikut kebetulkan.
+        if (!m.code || (/^\d{4}$/.test(String(m.code)) && +m.code >= 1900 && +m.code <= 2099)) m.code = extractCode(m.text || "", m.subject || "");
         if (m.code && !String(m.preview || "").includes(m.code)) m.preview = `Kode: ${m.code} — ` + String(m.text || "").replace(/\s+/g, " ").slice(0, 120);
         messages.push(m);
       }
