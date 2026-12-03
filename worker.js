@@ -36,15 +36,21 @@ function normalizeEmail(v) {
 function stripHtml(s) {
   let t = String(s || "");
   t = t.replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<script[\s\S]*?<\/script>/gi, " ");
+  // Simpan link: <a href="URL">teks</a> jadi "teks (URL)" supaya link aktivasi tetap kebaca
+  t = t.replace(/<a\s[^>]*href=(["'])([^"']+)\1[^>]*>([\s\S]*?)<\/a>/gi, (_, _q, url, label) => {
+    const l = String(label || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    return l ? `${l} (${url})` : url;
+  });
   t = t.replace(/<(br|p|div|tr|li|h[1-6])[^>]*>/gi, "\n");
   t = t.replace(/<[^>]+>/g, " ");
   t = t.replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#0?39;/g, "'").replace(/&#(\d+);/g, (_, n) => { try { return String.fromCharCode(+n); } catch { return ""; } });
   return t.replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
 }
-// Cari kode OTP / verifikasi 4-8 digit di teks
+// Cari kode OTP / verifikasi: angka 4-8 digit ATAU kode huruf+angka (mis. AB12CD, X7K9Q2, AB12-CD34, XKQZMP)
 function extractCode(text, subject) {
   const hay = ((subject || "") + "\n" + (text || "")).slice(0, 4000);
-  const pats = [
+  // 1) Angka dulu — paling umum, paling kecil kemungkinan salah tangkap
+  const numPats = [
     /kode[^0-9]{0,30}?(\d{4,8})/i,
     /code[^0-9]{0,30}?(\d{4,8})/i,
     /OTP[^0-9]{0,30}?(\d{4,8})/i,
@@ -53,9 +59,31 @@ function extractCode(text, subject) {
     /\b(\d{6})\b/,
     /\b(\d{4,8})\b/,
   ];
-  for (const p of pats) {
+  for (const p of numPats) {
     const m = hay.match(p);
     if (m) return m[1];
+  }
+  const stop = new Set(["ANDA", "YOUR", "CODE", "KODE", "DENGAN", "UNTUK", "PLEASE", "ENTER", "VERIFY", "LOGIN", "AKUN", "EMAIL", "ADALAH", "YANG", "DAN", "THE", "THIS", "THAT", "WITH", "FROM", "CLICK", "HERE", "SIGN", "HELLO", "TERIMA", "KASIH", "SELAMAT", "BERIKUT", "BERLAKU", "MENIT", "JANGAN", "BAGIKAN", "VERIFIKASI", "VERIFICATION"]);
+  const mixed = (c) => /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{4,10}$/.test(c); // campur huruf+angka
+  const caps = (c) => /^[A-Z]{4,8}$/.test(c); // huruf kapital semua (kode huruf murni)
+  // 2) Di sekitar kata kunci (kode/code/OTP/...) — token campur atau huruf kapital
+  const kw = /(kode|code|otp|verifikasi|verification|pin)/gi;
+  let km;
+  while ((km = kw.exec(hay)) !== null) {
+    const win = hay.slice(km.index, km.index + 80);
+    const toks = win.match(/\b\d{3}[ \-]\d{3}\b|\b[A-Za-z0-9]{3,4}-[A-Za-z0-9]{3,4}\b|\b[A-Za-z0-9]{4,10}\b/g) || [];
+    for (const t of toks) {
+      const c = t.replace(/[\s-]/g, "");
+      if (stop.has(c.toUpperCase())) continue;
+      if (/^\d{4,8}$/.test(c)) return c; // angka ber-strip/spasi, mis. 123-456 atau 687 440
+      if (mixed(c)) return c.toUpperCase();
+      if (caps(c)) return c;
+    }
+  }
+  // 3) Terakhir: token campur huruf+angka 6-8 karakter di mana saja
+  const all = hay.match(/\b[A-Za-z0-9]{6,8}\b/g) || [];
+  for (const t of all) {
+    if (mixed(t) && !stop.has(t.toUpperCase())) return t.toUpperCase();
   }
   return null;
 }
